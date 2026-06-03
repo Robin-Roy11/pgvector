@@ -71,7 +71,8 @@ export default function AdminPage() {
           <p className="text-sm text-gray-600 mb-4">
             Enables the <code className="bg-gray-100 px-1 rounded">pgvector</code> extension and creates the{" "}
             <code className="bg-gray-100 px-1 rounded">products</code> table with a{" "}
-            <code className="bg-gray-100 px-1 rounded">vector(1536)</code> column + IVFFlat index.
+            <code className="bg-gray-100 px-1 rounded">vector(768)</code> column + IVFFlat index.
+            If the table exists with the old 1536-dim schema, it is migrated automatically.
           </p>
           <button
             onClick={handleSetup}
@@ -91,10 +92,12 @@ export default function AdminPage() {
         <div className="bg-white rounded-xl border shadow-sm p-6">
           <h2 className="font-semibold text-gray-900 mb-1">Step 2 — Seed Products</h2>
           <p className="text-sm text-gray-600 mb-1">
-            Inserts <strong>12 laptops</strong> and <strong>14 mobiles</strong> with OpenAI embeddings.
+            Inserts <strong>12 laptops</strong> and <strong>14 mobiles</strong> using Ollama{" "}
+            <code className="bg-gray-100 px-1 rounded">nomic-embed-text</code> embeddings (768-dim),
+            with HuggingFace as fallback if Ollama is unavailable.
           </p>
           <p className="text-xs text-amber-600 mb-4">
-            ⚠️ This calls OpenAI&apos;s embeddings API 26 times. Ensure <code>OPENAI_API_KEY</code> is set. Takes ~1–2 minutes.
+            ⚠️ Requires Ollama running locally (<code>OLLAMA_URL</code>) or <code>HF_API_TOKEN</code> set. Takes ~1–2 minutes.
           </p>
           <button
             onClick={handleSeed}
@@ -123,7 +126,7 @@ CREATE TABLE products (
   price       NUMERIC NOT NULL,
   description TEXT NOT NULL,
   specs       JSONB,
-  embedding   vector(1536)   -- OpenAI ada-002
+  embedding   vector(768)    -- Ollama nomic-embed-text / HF all-mpnet-base-v2
 );
 
 CREATE INDEX ON products
